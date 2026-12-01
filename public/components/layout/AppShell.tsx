@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { prefetchPages } from "@/lib/lazyPage";
+import { startAutoRefresh } from "@/lib/autoRefresh";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Sparkles } from "lucide-react";
 import { Topbar } from "./Topbar";
@@ -64,6 +65,8 @@ export function AppShell() {
   useEffect(() => { mainRef.current?.scrollTo({ top: 0 }); }, [pathname]);
   // Signed in: fetch the other pages in the background (see lib/lazyPage.ts).
   useEffect(() => prefetchPages(), []);
+  // Everything on screen refreshes itself after any action, yours or anyone's (see lib/autoRefresh.ts).
+  useEffect(() => startAutoRefresh(), []);
   // The phone drawer closes whenever the page changes, however that happened.
   useEffect(() => setMenuOpen(false), [pathname]);
   // The product tour opens the drawer to point at sidebar items on a phone,

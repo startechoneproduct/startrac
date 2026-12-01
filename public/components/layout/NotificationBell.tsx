@@ -5,6 +5,7 @@ import {
   Check, CheckCheck, Loader2, LifeBuoy, ShoppingBag,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { useOnRefresh } from "@/lib/useApi";
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -95,6 +96,9 @@ export function NotificationBell() {
     // activeBranch is not read here, but the request carries it as a header —
     // switching branch must refetch, so it stays a dependency.
   }, [activeBusiness?.id, activeBranch?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Part of auto-refresh: an action anywhere refreshes the bell too.
+  useOnRefresh(load);
 
   // Poll while the tab is visible. Alerts are minutes-fresh by nature — a
   // websocket would be more machinery than the problem deserves.

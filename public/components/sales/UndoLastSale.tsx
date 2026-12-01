@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { ErrorBanner, Input } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
 import { api } from "@/lib/api";
+import { useOnRefresh } from "@/lib/useApi";
 import { fmtMoney, fmtTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +40,7 @@ export function UndoLastSale({ refresh, currency, onUndone }: { refresh: unknown
   }, []);
 
   useEffect(load, [load, refresh]);
+  useOnRefresh(load); // auto-refresh: a sale from anywhere changes what "last sale" is
   // Tick so the minutes left count down, and check back while a request waits.
   useEffect(() => {
     if (!sale) return;

@@ -40,7 +40,9 @@ export function ReorderTab({ canCost, currency, goOrders }: { canCost: boolean; 
   const [err, setErr] = useState("");
   const money = (n: number) => fmtMoney(n, currency);
 
-  useEffect(() => { if (data) setPicked(Object.fromEntries(data.items.map((i) => [i.id, true]))); }, [data]);
+  // Tick everything when the SET of suggested items changes, not on every refresh of their numbers.
+  const itemKey = data ? data.items.map((i) => i.id).join(",") : "";
+  useEffect(() => { if (data) setPicked(Object.fromEntries(data.items.map((i) => [i.id, true]))); }, [itemKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const chosen = useMemo(() => (data?.items || []).filter((i) => picked[i.id]), [data, picked]);
   const lineQty = (i: Suggestion) => (qty[i.id] !== undefined ? num(qty[i.id]) : i.suggested);

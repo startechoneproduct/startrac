@@ -123,6 +123,18 @@ The platform needs no change. The sign-up form, demo picker, menu, AI, import, d
 
 Every business collection carries `accountId`/`businessId`, like the platform's. The platform's collections (users, accounts, memberships, businesses, branches, products, inventories, stockmovements, sales, returns, customers, expenses, jobs, tickets, ...) are shared by every business: a sale is a sale whoever made it. A business's own collections (table above) are read and written only by that business. Cleanup of throwaway data (`modules/auth/purgeTenant.js`) deletes every collection that has an `accountId`, so a new business's collections are covered without anyone listing them.
 
+## Auto-refresh: every screen stays current
+
+Nothing on screen needs a refresh button. This is a platform feature, so it works the same for every business and every screen, including ones added later.
+
+- **Your own action.** `api()` announces every successful write. Auto-refresh (`public/lib/autoRefresh.ts`) then refetches everything on screen, quietly, within about half a second. A screen does not have to remember to reload.
+- **Someone else's action.** The server keeps one tiny "something changed" marker per business (`server/modules/changes/`), moved by any successful write, including a customer's online order. Every open tab asks for it every 10 seconds while visible (one cheap read, not the full tenant lookup) and refetches only when it has moved. A sale on one till shows up on the manager's phone.
+- **Coming back.** A tab that was hidden or offline catches up as soon as it is visible or connected again.
+
+A refetch that returns what is already showing changes nothing (`useApi`), so nothing flickers. A form that starts from fetched data should reset only when the data *it is made from* changes, not on any refresh: see the store settings and reorder screens for the pattern.
+
+Quiet on purpose: chat (it has its own live updates), AI, sign-in, search, notification reads, payment set-up and photo look-ups do not trigger a refresh. The list is in `modules/changes/changes.js` and `lib/api.ts` and the two must agree. A screen that loads its own data by hand instead of with `useApi` should call `useOnRefresh(load)` to join in.
+
 ## Deployment, and the road to separate processes
 
 Today this is a **modular monolith**: one API process (or one Netlify function) and one MongoDB, with hard boundaries inside it. That was a deliberate first step: the boundaries are enforced and tested now, and the code can be split later without untangling it first.

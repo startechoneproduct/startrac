@@ -57,7 +57,7 @@ export async function placeOrder(business, shopper, input) {
     if (!shopper.address) { shopper.address = address; await shopper.save().catch(() => {}); }
   }
 
-  // Tell people, but never let that fail or slow the order.
+  // Tell people, but never let that fail or slow the order. The owner's open screens refresh on their own.
   notifyNewOrder(business, order);
   emailOwnerNewOrder(business, order);
   emailCustomerStatus(business, order);

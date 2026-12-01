@@ -51,7 +51,11 @@ export function StoreSettings() {
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => { if (data) { setDraft(data.store); setSaved(data.store); } }, [data]);
+  // Start the form from the saved settings, and again only when THEY change. The payload also carries
+  // figures that move on their own (how many products could be sold), and a background refresh of
+  // those must never wipe a change someone is in the middle of making.
+  const storeKey = data ? JSON.stringify(data.store) : "";
+  useEffect(() => { if (data) { setDraft(data.store); setSaved(data.store); } }, [storeKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const link = data?.slug ? `${window.location.origin}/s/${data.slug}` : "";
   // ?src=qr is how a scan of the printed code is told apart from a shared link.

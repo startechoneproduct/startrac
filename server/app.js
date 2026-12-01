@@ -40,6 +40,7 @@ import { overviewRouter } from "#modules/overview/overview.routes.js";
 import { reportsRouter } from "#modules/reports/reports.routes.js";
 import { ratesRouter } from "#modules/rates/rates.routes.js";
 import { chatRouter } from "#modules/chat/chat.routes.js";
+import { changesRouter, trackChanges } from "#modules/changes/changes.js";
 import { mountBusinessServices } from "#platform/registry.js";
 
 // Cross-vertical loyalty QR cards — usable by any business, not just water's
@@ -81,6 +82,8 @@ if (config.webOrigins.length) app.use(cors({ origin: config.webOrigins, credenti
 // and must be registered before the JSON parser below consumes it.
 app.post("/api/billing/webhook", express.raw({ type: "*/*", limit: "1mb" }), billingWebhook);
 app.use(express.json());
+// Any successful write inside a business moves its "something changed" marker, so open screens refresh themselves.
+app.use("/api", trackChanges);
 
 // Log every request so you can watch the backend work in the terminal.
 app.use((req, res, next) => {
@@ -135,6 +138,8 @@ app.use("/api/metrics", tenant, metricsRouter);
 app.use("/api/settings", tenant, settingsRouter);
 app.use("/api/audit", tenant, requireFeature("auditLog"), auditRouter);
 app.use("/api/notifications", tenant, notificationsRouter);
+// Cheap "has anything changed?" poll behind auto-refresh: sign-in only, not the full tenant context.
+app.use("/api/changes", requireAuth, changesRouter);
 // Team chat: owner, manager and sales rep of one business. Every role may use it, so no permission gate.
 app.use("/api/chat", tenant, chatRouter);
 app.use("/api/jobs", tenant, requireFeature("verticals"), jobsRouter);

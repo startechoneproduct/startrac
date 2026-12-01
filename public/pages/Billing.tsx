@@ -6,6 +6,7 @@ import { Panel } from "@/components/ui/Panel";
 import { PageHeader, Spinner } from "@/components/ui/EmptyState";
 import { ErrorBanner } from "@/components/ui/Field";
 import { api } from "@/lib/api";
+import { useOnRefresh } from "@/lib/useApi";
 import { useSession } from "@/lib/session";
 import { fmtMoney } from "@/lib/format";
 import { FEATURES, PLANS, PLAN_ORDER, planRank, type LimitName, type PlanKey } from "#shared/plans.js";
@@ -58,6 +59,7 @@ export function Billing() {
 
   const load = () => api<Billing>("/billing").then(setData).catch((e) => setError(e?.message || "Couldn't load your plan."));
   useEffect(() => { load(); }, []);
+  useOnRefresh(load);
 
   // Back from the payment page: confirm it with the server, which asks Paystack.
   useEffect(() => {

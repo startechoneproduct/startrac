@@ -101,8 +101,16 @@ export async function api<T = any>(path: string, opts: RequestInit = {}): Promis
     }
     throw new ApiError(data.message || data.error || "Something went wrong", res.status, data.error, data);
   }
+  // Any successful write changes the business, whichever screen made it: tell
+  // auto-refresh (lib/autoRefresh.ts) so everything on screen updates by itself.
+  if ((opts.method || "GET").toUpperCase() !== "GET" && !QUIET_WRITES.test(path)) window.dispatchEvent(new Event("st:changed"));
   return data as T;
 }
+
+// Writes that change nothing anyone is looking at (chat has its own live updates; the
+// rest are sign-in, search, notification reads, payment set-up and photo look-ups).
+// Mirrors QUIET on the server (modules/changes/changes.js).
+const QUIET_WRITES = /^\/(chat|ai|auth|changes|search|notifications|verify|billing)(\/|\?|$)|^\/products\/photos\/(lookup|suggest)/;
 
 /** GET a file with the same auth and tenant headers as every other call. A plain <a href> can't be used: the token travels in a header, not a cookie. */
 async function fetchFile(path: string): Promise<Response> {

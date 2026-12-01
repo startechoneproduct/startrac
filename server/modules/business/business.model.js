@@ -1,23 +1,16 @@
 import mongoose from "mongoose";
 
-// A brand/shop within an account. Carries the business type (vertical) and its
-// settings. This is what the user thinks of as "my business".
 const businessSchema = new mongoose.Schema(
   {
     accountId: { type: mongoose.Schema.Types.ObjectId, ref: "Account", required: true, index: true },
     name: { type: String, required: true, trim: true },
-    typeKey: { type: String, default: "supermarket" }, // supermarket | blinds | electronics | academy | poultry | water
-    // What the business is REGISTERED as, versus what the sign says. Receipts
-    // and invoices need the legal name; customers only ever see the trading one.
+    typeKey: { type: String, default: "supermarket" }, 
     tradingName: { type: String, default: "", trim: true },
     taxId: { type: String, default: "", trim: true },
     employees: { type: Number, default: 0, min: 0 },
     // Short code staff type once on a till device before PIN login.
     code: { type: String, unique: true, sparse: true, uppercase: true, trim: true },
-    // The public page at /s/<slug> — owner-edited (modules/site). Absent until the
-    // owner first opens the editor; `enabled` is what actually publishes it.
-    // Logo/hero files are only ever set through the upload route, never from a
-    // client-supplied URL, so a page can't be pointed at arbitrary hosts.
+    
     site: {
       enabled: { type: Boolean, default: false },
       slug: { type: String, trim: true, lowercase: true },

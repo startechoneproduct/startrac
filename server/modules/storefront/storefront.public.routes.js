@@ -17,6 +17,7 @@ import { publicView } from "#modules/site/site.service.js";
 import { resolveStore, requireShopper, signShopperToken } from "#modules/storefront/shopper.auth.js";
 import { catalog, priceBasket, shopperConfig, shapeOrder, businessLabel } from "#modules/storefront/store.service.js";
 import { placeOrder, cancelByCustomer } from "#modules/storefront/orders.service.js";
+import { noteChange } from "#modules/changes/changes.js";
 
 /**
  * /api/public/store/:slug — everything a customer does on a business's page.
@@ -28,6 +29,12 @@ import { placeOrder, cancelByCustomer } from "#modules/storefront/orders.service
  */
 export const storefrontPublicRouter = Router({ mergeParams: true });
 storefrontPublicRouter.use(resolveStore);
+// A customer registering, ordering or cancelling happens with no staff request behind it,
+// so it announces itself: the owner's open screens refresh and the order simply appears.
+storefrontPublicRouter.use((req, res, next) => {
+  if (req.method !== "GET") res.on("finish", () => { if (res.statusCode < 400) noteChange(req.business?._id); });
+  next();
+});
 
 const ip = (req) => req.ip || req.socket?.remoteAddress || "x";
 const tooMany = (res) => res.status(429).json({ error: "rate_limited", message: "Too many attempts. Please wait a few minutes and try again." });
